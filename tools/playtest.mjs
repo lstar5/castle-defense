@@ -45,7 +45,7 @@ async function main() {
   await sleep(500);
 
   const state = () => c.eval(`(() => { const g = castleKeep.game; return { phase: g.phase, wave: g.wave, coins: g.coins, hp: g.hp,
-    units: g.units.length, enemies: g.enemies.length, projectiles: g.projectiles.length, levels: g.units.map(u => u.level) }; })()`);
+    units: g.units.map(u => u.type[0] + u.level + "@" + Math.round(u.hx) + "," + Math.round(u.hy)).join(" "), lost: g.stats.unitsLost, enemies: g.enemies.length, projectiles: g.projectiles.length }; })()`);
   const center = (sel) => c.eval(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, visible: r.width > 0 }; })()`);
   const worldToPage = (x, y) => c.eval(`(() => { const r = document.getElementById('game').getBoundingClientRect();
@@ -87,7 +87,7 @@ async function main() {
   await placeByTap('archer', 148, 520);
   let s = await state();
   log('placed by tap ->', s.units, 'units, coins', s.coins);
-  if (s.units !== 2) throw new Error('expected 2 units after taps, got ' + s.units);
+  if (s.units.split(' ').length !== 2) throw new Error('expected 2 units after taps, got ' + s.units);
 
   await tapSel('#btn-speed'); // 2x
   await tapSel('#btn-start');
@@ -102,7 +102,7 @@ async function main() {
   await drag(card, target);
   s = await state();
   log('placed by drag ->', s.units, 'units, coins', s.coins);
-  if (s.units !== 3) throw new Error('drag-and-drop placement failed');
+  if (s.units.split(' ').length !== 3) throw new Error('drag-and-drop placement failed');
   await tapSel('#btn-start');
   s = await waitFor((x) => x.phase !== 'wave', 90000);
   log('after wave 2:', JSON.stringify(s));
@@ -114,7 +114,7 @@ async function main() {
   log('unit panel open:', panelOpen);
   if (panelOpen) await tapSel('#unit-panel .up-upgrade');
   s = await state();
-  log('levels after upgrade tap:', s.levels.join(','), 'coins', s.coins);
+  log('after upgrade tap:', s.units, 'coins', s.coins);
   await tap(30, 300); // tap empty map to close panel
   if (s.coins >= 75) await placeByTap('archer', 108, 446);
   s = await state();
@@ -122,33 +122,42 @@ async function main() {
   await sleep(400);
   s = await state();
   log('before wave 3:', JSON.stringify(s));
-  await sleep(1200); // let banners and pops fade
-  let shot = await c.send('Page.captureScreenshot', { format: 'png' });
+
+  // Wave 3 at 2x, then spend the coins.
+  await tapSel('#btn-start');
+  s = await waitFor((x) => x.phase !== 'wave', 90000);
+  log('after wave 3:', JSON.stringify(s));
+  if (s.coins >= 75) await placeByTap('archer', 238, 420);
+  s = await state();
+  if (s.coins >= 50) await placeByTap('footman', 194, 459);
+  s = await state();
+  log('before wave 4:', JSON.stringify(s));
+  await sleep(1500); // let banners and pops fade
+  const shot = await c.send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(SHOTS + 'build-phase.png', Buffer.from(shot.data, 'base64'));
   log('saved shots/build-phase.png');
 
-  // Wave 3 at 1x: grab a mid-wave screenshot with enemies and projectiles in flight.
+  // Wave 4 at 1x: grab the busiest mid-wave moment (enemies near the defence + projectiles).
   await tapSel('#btn-speed');
   await tapSel('#btn-start');
   const t0 = Date.now();
   let best = null;
-  while (Date.now() - t0 < 40000) {
-    const t = await state();
+  while (Date.now() - t0 < 45000) {
+    const t = await c.eval(`(() => { const g = castleKeep.game; return { phase: g.phase,
+      near: g.enemies.filter(e => e.y > 330).length, enemies: g.enemies.length, projectiles: g.projectiles.length }; })()`);
     if (t.phase !== 'wave') break;
-    const score = Math.min(t.enemies, 8) + Math.min(t.projectiles, 4) * 1.5;
-    if (Date.now() - t0 > 6000 && (!best || score > best.score)) {
+    const score = Math.min(t.near, 10) + Math.min(t.projectiles, 6) * 2;
+    if (Date.now() - t0 > 5000 && (!best || score > best.score)) {
       best = { score, data: (await c.send('Page.captureScreenshot', { format: 'png' })).data, t };
-      if (t.enemies >= 7 && t.projectiles >= 3) break;
+      if (t.near >= 8 && t.projectiles >= 5) break;
     }
-    await sleep(150);
+    await sleep(120);
   }
   if (!best) throw new Error('no mid-wave moment captured');
-  shot = { data: best.data };
-  log('mid-wave state:', JSON.stringify(best.t));
-  writeFileSync(SHOTS + 'mid-wave.png', Buffer.from(shot.data, 'base64'));
-  log('saved shots/mid-wave.png', JSON.stringify(await state()));
-  s = await waitFor((x) => x.phase !== 'wave', 90000);
-  log('after wave 3:', JSON.stringify(s));
+  writeFileSync(SHOTS + 'mid-wave.png', Buffer.from(best.data, 'base64'));
+  log('saved shots/mid-wave.png', JSON.stringify(best.t));
+  s = await waitFor((x) => x.phase !== 'wave', 120000);
+  log('after wave 4:', JSON.stringify(s));
 
   // Pause / resume through the UI.
   await tapSel('#btn-pause');
@@ -161,6 +170,24 @@ async function main() {
     performance.getEntriesByType('resource').map(e => new URL(e.name).pathname.split('/').pop())
       .filter(n => n.endsWith('.js') && n !== 'sw.js' && !sw.includes(n)))`);
   if (missing.length) errors.push('sw.js is missing assets: ' + missing.join(', '));
+
+  // On https, check the service worker cached the game and that it loads offline.
+  if (url.startsWith('https:')) {
+    const cached = await c.eval(`navigator.serviceWorker.ready.then(async () => {
+      const keys = await caches.keys();
+      const n = keys.length ? (await (await caches.open(keys[0])).keys()).length : 0;
+      return keys.join(',') + ' (' + n + ' files)';
+    })`);
+    log('service worker cache:', cached);
+    await c.send('Network.enable');
+    await c.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await c.send('Page.reload', { ignoreCache: false });
+    await sleep(2500);
+    const offlineOk = await c.eval('!!(window.castleKeep && castleKeep.game)').catch(() => false);
+    log('loads offline:', offlineOk);
+    if (!offlineOk) errors.push('game did not load offline');
+    await c.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  }
   return s;
 }
 

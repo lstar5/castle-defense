@@ -14,7 +14,7 @@ export const waveBonus = (wave) => 25 + 5 * wave;
 export const UNITS = {
   footman: {
     name: 'Footman', kind: 'melee', cost: 50, radius: 10,
-    hp: 140, dmg: 9, rate: 0.8, engage: 46, block: 1, speed: 75, armor: 0.1, reach: 0,
+    hp: 160, dmg: 9, rate: 0.8, engage: 46, block: 1, speed: 75, armor: 0.1, reach: 0,
     blurb: 'Cheap blocker',
   },
   archer: {

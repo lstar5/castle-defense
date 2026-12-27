@@ -1,6 +1,6 @@
 // Castle Keep service worker: precaches the whole game for offline play.
 // Bump VERSION on every deploy so phones pick up the new files.
-const VERSION = 'castle-keep-v1';
+const VERSION = 'castle-keep-v2';
 const ASSETS = [
   './',
   'index.html',
@@ -26,7 +26,9 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache so a new version never mixes in old files.
+  const requests = ASSETS.map((url) => new Request(url, { cache: 'reload' }));
+  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(requests)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
