@@ -53,6 +53,11 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && game.phase === 'wave') ui.setPaused(true);
 });
 
+// iOS only lets audio start inside certain gestures; try on every kind of tap.
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+  document.addEventListener(ev, () => sfx.unlock(), { passive: true, capture: true });
+}
+
 // Block iOS gestures that would zoom or scroll the page.
 for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) {
   document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });

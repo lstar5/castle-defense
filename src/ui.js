@@ -208,6 +208,7 @@ export class UI {
   setPaused(p) {
     if (this.game.phase === 'over') p = false;
     this.paused = p;
+    $('#pause-best').textContent = this.save.best ? `Best: wave ${this.save.best}` : 'Hold the gate as long as you can!';
     $('#ov-pause').hidden = !p;
   }
 

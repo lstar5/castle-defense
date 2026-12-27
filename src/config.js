@@ -71,13 +71,13 @@ export const ENEMIES = {
     name: 'Skeleton Archer', hp: 46, speed: 33, dmg: 6, rate: 1.7, gate: 1, reward: 10, radius: 8,
     range: 80, ranged: true,
   },
-  troll: { name: 'Troll', hp: 300, speed: 21, dmg: 26, rate: 1.6, gate: 2, reward: 25, radius: 13, armor: 0.2 },
+  troll: { name: 'Troll', hp: 260, speed: 21, dmg: 26, rate: 1.6, gate: 2, reward: 25, radius: 13, armor: 0.2 },
   ogre: {
     name: 'Ogre Warlord', hp: 680, speed: 19, dmg: 32, rate: 1.8, gate: 3, reward: 100, radius: 18,
     armor: 0.2, boss: true,
   },
   dragon: {
-    name: 'Dragon', hp: 1100, speed: 27, dmg: 24, rate: 2.6, gate: 3, reward: 150, radius: 20,
+    name: 'Dragon', hp: 950, speed: 27, dmg: 24, rate: 2.6, gate: 3, reward: 150, radius: 20,
     flying: true, boss: true, range: 80, splash: 26,
   },
 };

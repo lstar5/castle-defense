@@ -164,6 +164,7 @@ for (const strat of Object.keys(STRATEGIES)) {
   const waves = results.map((r) => (r.over ? r.reachedWave : `${r.reachedWave}+`));
   anyErrors += results.reduce((s, r) => s + r.errors, 0);
   console.log(`\n== Strategy "${strat}": died on wave ${waves.join(', ')}  (errors: ${results.reduce((s, r) => s + r.errors, 0)})`);
+  if (VERBOSE) for (const res of results) console.log(`   seed ${res.seed}: castle HP after each wave: ` + res.log.map((l) => l.hp).join(' '));
   const r = results[0];
   console.log('   seed 1 per wave: wave secs hpLost castleHP coins units levels unitsLost gateHits');
   for (const l of r.log) {

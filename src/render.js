@@ -200,8 +200,9 @@ export class Renderer {
         if (o.hp < o.maxHp || o.b.boss) this.hpBar(ctx, o.x, o.y - o.r * VISUAL * 1.7 - 4, Math.max(16, o.r * 2.2), o.hp / o.maxHp, '#e5493a');
       } else {
         const top = o.y - o.r * VISUAL * 1.95 - 4;
-        if (o.hp < o.maxHp) this.hpBar(ctx, o.x, top, 16, o.hp / o.maxHp, o.hp / o.maxHp < 0.35 ? '#f39c12' : '#52d35a');
-        if (o.level > 1) this.stars(ctx, o.x, top - 4, o.level - 1);
+        const hurt = o.hp < o.maxHp;
+        if (hurt) this.hpBar(ctx, o.x, top, 16, o.hp / o.maxHp, o.hp / o.maxHp < 0.35 ? '#f39c12' : '#52d35a');
+        if (o.level > 1) this.stars(ctx, o.x, hurt ? top - 5 : top + 1, o.level - 1);
       }
     }
     for (const e of game.enemies) if (e.b.flying) this.hpBar(ctx, e.x, e.y - 58, 36, e.hp / e.maxHp, '#e5493a');
@@ -351,23 +352,23 @@ export class Renderer {
         case 'enemyArrow': {
           ctx.fillStyle = 'rgba(0,0,0,0.18)';
           ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 2.5, 1, 0, 0, Math.PI * 2); ctx.fill();
-          const len = 7.5;
+          const len = 9.5;
           ctx.lineCap = 'round';
-          ctx.strokeStyle = '#2a1d12'; ctx.lineWidth = 1.8;
+          ctx.strokeStyle = '#2a1d12'; ctx.lineWidth = 2.3;
           ctx.beginPath(); ctx.moveTo(x - dx * len, y - dy * len); ctx.lineTo(x, y); ctx.stroke();
-          ctx.strokeStyle = p.kind === 'enemyArrow' ? '#d9d2bb' : '#a8743f'; ctx.lineWidth = 0.9;
+          ctx.strokeStyle = p.kind === 'enemyArrow' ? '#e6dfc8' : '#c98d4f'; ctx.lineWidth = 1.2;
           ctx.beginPath(); ctx.moveTo(x - dx * len, y - dy * len); ctx.lineTo(x, y); ctx.stroke();
           ctx.fillStyle = p.kind === 'enemyArrow' ? '#7a2020' : '#e9edf0';
           ctx.beginPath();
-          ctx.moveTo(x + dx * 2.4, y + dy * 2.4);
-          ctx.lineTo(x - dy * 1.3, y + dx * 1.3);
-          ctx.lineTo(x + dy * 1.3, y - dx * 1.3);
+          ctx.moveTo(x + dx * 3, y + dy * 3);
+          ctx.lineTo(x - dy * 1.7, y + dx * 1.7);
+          ctx.lineTo(x + dy * 1.7, y - dx * 1.7);
           ctx.closePath(); ctx.fill();
           ctx.fillStyle = p.kind === 'enemyArrow' ? '#555' : '#e74c3c';
           ctx.beginPath();
           ctx.moveTo(x - dx * len, y - dy * len);
-          ctx.lineTo(x - dx * (len - 2.5) - dy * 1.5, y - dy * (len - 2.5) + dx * 1.5);
-          ctx.lineTo(x - dx * (len - 2.5) + dy * 1.5, y - dy * (len - 2.5) - dx * 1.5);
+          ctx.lineTo(x - dx * (len - 3) - dy * 1.9, y - dy * (len - 3) + dx * 1.9);
+          ctx.lineTo(x - dx * (len - 3) + dy * 1.9, y - dy * (len - 3) - dx * 1.9);
           ctx.closePath(); ctx.fill();
           break;
         }
@@ -491,11 +492,11 @@ export class Renderer {
 
   stars(ctx, x, y, n) {
     for (let i = 0; i < n; i++) {
-      const cx = x + (i - (n - 1) / 2) * 6.2;
+      const cx = x + (i - (n - 1) / 2) * 7.6;
       ctx.beginPath();
       for (let j = 0; j < 10; j++) {
         const a = -Math.PI / 2 + (j * Math.PI) / 5;
-        const r = j % 2 ? 1.25 : 2.9;
+        const r = j % 2 ? 1.6 : 3.7;
         ctx.lineTo(cx + Math.cos(a) * r, y + Math.sin(a) * r);
       }
       ctx.closePath();

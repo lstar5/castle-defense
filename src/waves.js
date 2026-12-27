@@ -35,10 +35,10 @@ const DESIGNED = {
     { t: 'skeleton', n: 8, gap: 1.1, at: 18 },
   ],
   8: [
-    { t: 'orc', n: 14, gap: 1.0, at: 0 },
-    { t: 'troll', n: 5, gap: 3.5, at: 5 },
+    { t: 'orc', n: 16, gap: 0.9, at: 0 },
+    { t: 'troll', n: 5, gap: 3.2, at: 5 },
     { t: 'skeleton', n: 10, gap: 1.0, at: 10 },
-    { t: 'wolf', n: 12, gap: 0.7, at: 21 },
+    { t: 'wolf', n: 14, gap: 0.6, at: 20 },
   ],
   9: [
     { t: 'wolf', n: 16, gap: 0.6, at: 0 },
@@ -48,9 +48,8 @@ const DESIGNED = {
   ],
   10: [
     { t: 'orc', n: 16, gap: 0.8, at: 0 },
-    { t: 'troll', n: 6, gap: 3.5, at: 5 },
-    { t: 'ogre', n: 1, gap: 0, at: 13 },
-    { t: 'skeleton', n: 10, gap: 0.9, at: 18 },
+    { t: 'troll', n: 5, gap: 3.5, at: 5 },
+    { t: 'skeleton', n: 10, gap: 0.9, at: 16 },
     { t: 'dragon', n: 1, gap: 0, at: 24 },
     { t: 'wolf', n: 12, gap: 0.6, at: 28 },
   ],
@@ -59,26 +58,32 @@ const DESIGNED = {
 // Enemy HP multiplier per wave.
 export function hpMultiplier(wave) {
   const w = Math.min(wave, 10) - 1;
-  const base = 1 + 0.07 * w + 0.006 * w * w;
+  const base = 1 + 0.07 * w + 0.0065 * w * w;
   return wave <= 10 ? base : base * Math.pow(1.12, wave - 10);
 }
 
 const THREAT = { goblin: 1, orc: 2.4, wolf: 2.4, skeleton: 2.4, troll: 8 };
 
+const GAP = { goblin: 0.5, orc: 0.9, wolf: 0.6, skeleton: 0.9, troll: 3 };
+
 function generated(wave) {
   const rng = makeRng(wave * 7919 + 13);
-  const groups = [];
-  let budget = 95 * Math.pow(1.09, wave - 10);
   const pool = ['goblin', 'orc', 'wolf', 'skeleton', 'troll'];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const nGroups = 3 + Math.floor(rng() * 2);
+  const budget = 115 * Math.pow(1.08, wave - 10);
+  const gapMul = Math.max(0.5, 1 - (wave - 10) * 0.025);
+  const groups = [];
   let at = 0;
-  const gapMul = Math.max(0.45, 1 - (wave - 10) * 0.03);
-  while (budget > 4) {
-    const t = pool[Math.floor(rng() * pool.length)];
-    const n = Math.max(2, Math.min(Math.floor(budget / THREAT[t]), 6 + Math.floor(rng() * 10)));
-    const baseGap = { goblin: 0.5, orc: 0.9, wolf: 0.6, skeleton: 0.9, troll: 3 }[t];
-    groups.push({ t, n, gap: baseGap * gapMul, at });
-    budget -= n * THREAT[t];
-    at += Math.max(3, n * baseGap * gapMul * 0.6);
+  for (let i = 0; i < nGroups; i++) {
+    const t = pool[i];
+    const share = (budget / nGroups) * (0.7 + rng() * 0.6);
+    const n = Math.max(t === 'troll' ? 2 : 4, Math.round(share / THREAT[t]));
+    groups.push({ t, n, gap: GAP[t] * gapMul, at });
+    at += Math.max(4, n * GAP[t] * gapMul * 0.55);
   }
   if (wave % 5 === 0) {
     const dragons = Math.max(1, Math.floor(wave / 10));
