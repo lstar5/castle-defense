@@ -40,7 +40,10 @@
     <header id="topbar">
       <div class="stat" id="stat-coins" title="Coins"><svg class="ico"><use href="#i-coin"/></svg><b id="coins">150</b></div>
       <div class="stat" id="stat-hearts" title="Castle hearts"><svg class="ico"><use href="#i-heart"/></svg><b id="hearts">20</b></div>
-      <div class="stat wave" id="stat-wave"><span class="lbl">WAVE</span><b id="wave">1</b><small id="left"></small></div>
+      <div class="stat wave" id="stat-wave">
+        <span class="stack"><span class="lbl">WAVE</span><b id="wave">1</b></span>
+        <span class="stack left" id="left-wrap" hidden><span class="lbl">LEFT</span><b id="left">0</b></span>
+      </div>
       <div class="tb-btns">
         <button class="tb" id="btn-speed" aria-label="Game speed"><span>1x</span></button>
         <button class="tb" id="btn-pause" aria-label="Pause"><svg class="ico"><use href="#i-pause"/></svg></button>

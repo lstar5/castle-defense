@@ -91,9 +91,12 @@ button {
 }
 #stat-coins b { color: var(--gold); min-width: 2.2em; }
 #stat-hearts b { color: #ffb3ab; min-width: 1.2em; }
-.stat.wave { padding-left: 9px; gap: 5px; }
-.stat.wave .lbl { font-size: 11px; letter-spacing: 0.06em; color: #e6c98f; }
-.stat.wave small { font-size: 11px; color: #e6c98f; font-weight: 700; }
+.stat.wave { padding: 0 10px; gap: 9px; }
+.stat.wave .stack { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.stat.wave .lbl { font-size: 8.5px; letter-spacing: 0.08em; color: #e6c98f; margin-bottom: 1px; }
+.stat.wave b { font-size: 16px; }
+.stat.wave .left b { color: #ffb38a; }
+.stat.wave .stack[hidden] { display: none; }
 .stat.bump { animation: bump 0.35s ease-out; }
 .stat.hurt { animation: hurt 0.4s ease-out; }
 @keyframes bump { 40% { transform: scale(1.14); } }
@@ -388,8 +391,9 @@ button {
   .stat { font-size: 15px; height: 30px; }
   .btn-start .s-main { font-size: 17px; }
 }
-@media (max-width: 360px) {
-  .stat { padding: 0 6px 0 4px; }
-  .stat.wave .lbl { display: none; }
+@media (max-width: 370px) {
+  #topbar { gap: 4px; padding-left: 5px; padding-right: 5px; }
+  .stat { padding: 0 6px 0 4px; font-size: 15px; }
   .tb { width: 30px; }
+  .tb-btns { gap: 3px; }
 }

@@ -393,7 +393,11 @@ export class UI {
     const waveShown = g.phase === 'build' ? g.nextWave : g.wave;
     if (c.wave !== waveShown) { c.wave = waveShown; $('#wave').textContent = waveShown; }
     const left = g.phase === 'wave' ? g.enemyCount : -1;
-    if (c.left !== left) { c.left = left; $('#left').textContent = left >= 0 ? `· ${left} left` : ''; }
+    if (c.left !== left) {
+      c.left = left;
+      $('#left-wrap').hidden = left < 0;
+      $('#left').textContent = Math.max(0, left);
+    }
     const showStart = g.phase === 'build';
     if (c.showStart !== showStart || c.startWave !== g.nextWave) {
       c.showStart = showStart;
