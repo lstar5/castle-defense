@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Castle Keep icon preview</title></head>
+<body style="background:#333;margin:20px;display:flex;gap:20px;align-items:flex-start">
+  <canvas id="a" width="512" height="512" style="width:256px;border-radius:56px"></canvas>
+  <canvas id="b" width="512" height="512" style="width:256px;border-radius:50%"></canvas>
+  <canvas id="c" width="180" height="180" style="width:90px;border-radius:20px"></canvas>
+  <script type="module">
+    import { drawIcon } from '../src/icon.js';
+    drawIcon(document.getElementById('a').getContext('2d'), 512, false);
+    drawIcon(document.getElementById('b').getContext('2d'), 512, true);
+    drawIcon(document.getElementById('c').getContext('2d'), 180, false);
+    window.renderIcon = (size, maskable) => {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      drawIcon(c.getContext('2d'), size, maskable);
+      return c.toDataURL('image/png');
+    };
+    window.iconReady = true;
+  </script>
+</body>
+</html>

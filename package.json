@@ -1,0 +1,13 @@
+{
+  "name": "castle-keep",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Castle Keep: a 2D castle tower-defense game (installable PWA).",
+  "type": "module",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "sim": "node tools/sim.mjs",
+    "icons": "node tools/make-icons.mjs",
+    "playtest": "node tools/playtest.mjs"
+  }
+}

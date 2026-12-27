@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Castle Keep</title>
+  <meta name="description" content="Defend your castle! A medieval tower-defense game.">
+  <meta name="theme-color" content="#2a170d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Castle Keep">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-coin" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" fill="#f5c542" stroke="#7a4d0a" stroke-width="2"/>
+        <circle cx="12" cy="12" r="6.5" fill="none" stroke="#c98f12" stroke-width="1.6"/>
+        <circle cx="9" cy="8.5" r="2" fill="#fff4bf"/>
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path d="M12 21s-8.5-5.3-8.5-11.2A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 3.2C20.5 15.7 12 21 12 21z" fill="#e8433a" stroke="#5c0f0a" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M7.4 8.6a2.4 2.4 0 0 1 2.6-.9" stroke="#ffb3ab" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><path d="M9 9.2a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.9v.6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="12" cy="18" r="1.5" fill="currentColor"/></symbol>
+      <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14.5 3H21v6.5L10 20.5 3.5 14z" fill="#e6ebef" stroke="#24150c" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 13l7 7M2.5 21.5l4-4" stroke="#24150c" stroke-width="2.6" stroke-linecap="round"/><path d="M4.2 13.2l6.6 6.6" stroke="#d4a017" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <header id="topbar">
+      <div class="stat" id="stat-coins" title="Coins"><svg class="ico"><use href="#i-coin"/></svg><b id="coins">150</b></div>
+      <div class="stat" id="stat-hearts" title="Castle hearts"><svg class="ico"><use href="#i-heart"/></svg><b id="hearts">20</b></div>
+      <div class="stat wave" id="stat-wave"><span class="lbl">WAVE</span><b id="wave">1</b><small id="left"></small></div>
+      <div class="tb-btns">
+        <button class="tb" id="btn-speed" aria-label="Game speed"><span>1x</span></button>
+        <button class="tb" id="btn-pause" aria-label="Pause"><svg class="ico"><use href="#i-pause"/></svg></button>
+        <button class="tb" id="btn-mute" aria-label="Sound"><svg class="ico"><use href="#i-sound"/></svg></button>
+      </div>
+    </header>
+
+    <main id="play">
+      <div id="map">
+        <canvas id="game"></canvas>
+        <div id="banner" aria-live="polite"><div class="b-title"></div><div class="b-sub"></div></div>
+        <div id="toast" aria-live="polite"></div>
+        <div id="unit-panel" hidden>
+          <div class="up-head">
+            <canvas class="up-icon" width="40" height="40"></canvas>
+            <div class="up-title"><b class="up-name">Archer</b><span class="up-stars"></span></div>
+            <button class="up-close" aria-label="Close">&times;</button>
+          </div>
+          <div class="up-stats"></div>
+          <div class="up-actions">
+            <button class="btn btn-green up-upgrade"><span class="t">Upgrade</span><span class="c"><svg class="ico sm"><use href="#i-coin"/></svg><b>60</b></span></button>
+            <button class="btn btn-red up-sell"><span class="t">Sell</span><span class="c">+<b>37</b></span></button>
+          </div>
+        </div>
+        <button id="btn-start" class="btn-start">
+          <svg class="ico lg"><use href="#i-sword"/></svg>
+          <span class="s-main">Start Wave <b id="start-n">1</b></span>
+          <span class="s-sub" id="start-sub"></span>
+        </button>
+      </div>
+      <aside id="sidebar" aria-label="Units"></aside>
+    </main>
+  </div>
+
+  <div class="overlay" id="ov-help" hidden>
+    <div class="card">
+      <h1 class="title">Castle Keep</h1>
+      <p class="lead">Monsters march down the road to your castle gate. Hold the gate!</p>
+      <ol class="steps">
+        <li><b>Tap a unit</b> on the right, then <b>tap the map</b> to place it. You can also drag it.</li>
+        <li><b>Melee</b> units block enemies on the road. <b>Ranged</b> units shoot from a distance.</li>
+        <li>Kills and cleared waves give <b>coins</b>. Tap a placed unit to <b>upgrade</b> or <b>sell</b> it.</li>
+        <li>Press <b>Start Wave</b> when you are ready. If the gate loses all 20 hearts, the castle falls.</li>
+      </ol>
+      <button class="btn btn-gold big" id="btn-help-ok">Got it!</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ov-pause" hidden>
+    <div class="card">
+      <h1 class="title">Paused</h1>
+      <div class="col">
+        <button class="btn btn-gold big" id="btn-resume">Resume</button>
+        <button class="btn btn-plain" id="btn-howto">How to play</button>
+        <button class="btn btn-red" id="btn-restart">Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ov-over" hidden>
+    <div class="card">
+      <h1 class="title red">The castle has fallen!</h1>
+      <p class="big-num">You reached <b>wave <span id="over-wave">1</span></b></p>
+      <p class="best" id="over-best"></p>
+      <button class="btn btn-gold big" id="btn-again">Play again</button>
+    </div>
+  </div>
+
+  <div id="rotate"><div>Turn your phone upright to play</div></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
